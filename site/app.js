@@ -642,10 +642,11 @@ function mpOnRemotePkt(raw) {
   mpSetStatus(`LAN LIVE · TX:${mpTxCnt} RX:${mpRxCnt}`, '#4ade80')
 }
 
-function mpHandleLocalTx(pkt) {
+function mpBroadcast(pkt) {
   if (!mpOnline || !pkt || pkt.length < 28) return
   const u8 = pkt instanceof Uint8Array ? pkt : new Uint8Array(pkt)
   mpTxCnt++
+  if (mpTxCnt % 15 === 1) mpSetStatus(`LAN LIVE · TX:${mpTxCnt} RX:${mpRxCnt}`, '#4ade80')
   if (mpWs && mpWs.readyState === WebSocket.OPEN) {
     try { mpWs.send(u8) } catch {}
   }
@@ -667,7 +668,7 @@ function mpLeave() {
 
 async function mpJoin() {
   const url = ($('mpurl')?.value || defaultRelayUrl()).trim()
-  if (!node) await start()
+  if (!node) $('power')?.click()
   mpLeave()
   mpOnline = true
   if ($('mpjoin')) $('mpjoin').textContent = 'Disconnect'
