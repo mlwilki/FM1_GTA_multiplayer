@@ -1,0 +1,9 @@
+{
+  "what": "Multiplayer open-world top-down crime game (Out on Parole) for the M-VAVE FM-1. Includes a 64x64 coastal city, vehicles, 5-star cops, 4-station FM synth radio, Wi-Fi menu (EDIT), Home Wi-Fi LAN, routerless MODE JANK ad-hoc play, and browser cross-play.",
+  "author": "mlwilki",
+  "kinds": ["other"],
+  "play": "https://mlwilki.github.io/FM1_GTA_multiplayer/#emulator",
+  "image": "docs/card.png",
+  "color": "#38BDF8",
+  "sounds": "none"
+}

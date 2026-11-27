@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* app.c: FM1_GTA Stage 1 (fm1-base unity build + MODE JANK routerless Wi-Fi multiplayer) */
+/* app.c: FM1_GTA Multiplayer (fm1-base unity build + Home Wi-Fi LAN & MODE JANK) */
 
 #define audio_init gta_audio_init
 #include "fm1.h"

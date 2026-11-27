@@ -1,13 +1,13 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# FM1_GTA Stage 3 — Home Wi-Fi LAN + Relay Cross-Play (FM-1 Hardware <-> Browser Emulator)
-name = "FM1GTA_S3"
-id_prefix = "FM-1_189"
+# FM1_GTA Multiplayer — Home Wi-Fi LAN + MODE JANK + Browser Relay Cross-Play
+name = "FM1_GTA_multiplayer"
+id_prefix = "FM-1_107"
 usb_manufacturer = "mlwilki"
-usb_product = "FM1_GTA S3 LAN"
-title = "FM1_GTA Stage 3 (LAN Wi-Fi + Relay)"
+usb_product = "FM1_GTA Multiplayer"
+title = "FM1_GTA Multiplayer"
 author = "mlwilki"
-tagline = "Play together across FM-1 hardware on home Wi-Fi and the browser emulator"
-description = "Stage 3 LAN & Internet cross-play build of FM1_GTA (Out on Parole). Supports Home Wi-Fi (WPA2 STA + DHCP) and MODE JANK fallback, bridging FM-1 hardware and browser emulators via UDP :18700 + WebSocket."
+tagline = "Open-world top-down crime game with Home Wi-Fi LAN, MODE JANK, and browser cross-play"
+description = "Multiplayer edition of FM1_GTA (Out on Parole) for the M-VAVE FM-1. Features a 64x64 coastal city, vehicles, 5-star police chases, 4-station FM synth radio, interactive Wi-Fi menu (EDIT), Home Wi-Fi LAN (WPA2 STA + DHCP), routerless MODE JANK ad-hoc FM-1-to-FM-1 mesh, and UDP :18700 + WebSocket browser cross-play."
 tags = ["game", "experimental"]
 repo = "https://github.com/mlwilki/FM1_GTA_multiplayer"
 install = "https://mlwilki.github.io/FM1_GTA_multiplayer/#install"

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // SPDX-License-Identifier: GPL-3.0-only
-// FM1_GTA Stage 3 — Zero-Dependency Dual UDP (:18700) + WebSocket (/ws) + Static LAN Server (:8080)
+// FM1_GTA Multiplayer — Zero-Dependency Dual UDP (:18700) + WebSocket (/ws) + Static LAN Server (:8080)
 // Bridges physical M-VAVE FM-1 units on Home Wi-Fi (UDP :18700) <-> Browser Emulators (WebSocket).
 
 import http from 'node:http';
@@ -247,7 +247,7 @@ udp.bind(UDP_PORT, '0.0.0.0', () => {
 });
 
 server.listen(HTTP_PORT, '0.0.0.0', () => {
-  console.log(`\n=== FM1_GTA Stage 3 — LAN Wi-Fi + Browser Relay ===`);
+  console.log(`\n=== FM1_GTA Multiplayer — LAN Wi-Fi + Browser Relay ===`);
   console.log(`  Local Emulator : http://localhost:${HTTP_PORT}/#emulator`);
   for (const ip of localIPs) {
     if (ip !== '127.0.0.1') {

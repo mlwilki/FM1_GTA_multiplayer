@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* net_mp.h: Stage 3 — Home Wi-Fi LAN (WPA2 STA) + MODE JANK + Relay Cross-Play (UDP :18700) */
+/* net_mp.h: FM1_GTA Multiplayer — Home Wi-Fi LAN (WPA2 STA) + MODE JANK + Relay Cross-Play (UDP :18700) */
 #ifndef NET_MP_H
 #define NET_MP_H
 

@@ -1,4 +1,4 @@
-# Stage 3 Benchmark Log — LAN Wi-Fi + Browser Relay Cross-Play
+# FM1_GTA Multiplayer Benchmark Log — LAN Wi-Fi + MODE JANK + Browser Relay
 
 Record real-world test results across FM-1 hardware + browser emulators.
 

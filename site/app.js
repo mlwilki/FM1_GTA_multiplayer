@@ -595,7 +595,7 @@ $('check').addEventListener('click', async () => {
   setBusy(false)
 })
 
-// ---------------------------------------------------------------- Stage 3: LAN / Internet WebSocket Relay + USB Wi-Fi Setup
+// ---------------------------------------------------------------- FM1_GTA Multiplayer: LAN / Internet WebSocket Relay + USB Wi-Fi Setup
 const mpUid = (crypto.getRandomValues(new Uint32Array(1))[0] || 1) >>> 0
 let mpOnline = false
 let mpWs = null
@@ -676,7 +676,7 @@ async function mpJoin() {
 
   // Local multi-tab fast path
   if (typeof BroadcastChannel !== 'undefined') {
-    mpBc = new BroadcastChannel('fm1gta-s3-lan')
+    mpBc = new BroadcastChannel('fm1-gta-mp-lan')
     mpBc.onmessage = (ev) => mpOnRemotePkt(ev.data)
   }
 
@@ -738,7 +738,7 @@ async function fm1WifiSysex(op, payload = []) {
     const ins = [...midi.inputs.values()]
     if (outs.length === 1) { outPort = outs[0]; inPort = ins[0] || null }
   }
-  if (!outPort) throw new Error('FM-1 USB MIDI device not found. Connect FM-1 running Stage 3 firmware.')
+  if (!outPort) throw new Error('FM-1 USB MIDI device not found. Connect FM-1 running FM1_GTA Multiplayer firmware.')
 
   const replies = []
   const onMsg = (ev) => {
@@ -778,7 +778,7 @@ $('wifistatusbtn')?.addEventListener('click', async () => {
   wifiLog('Querying FM-1 Wi-Fi status over USB MIDI...')
   try {
     const r = await fm1WifiSysex(4, []) // WIFI_OP.status = 4
-    wifiLog(r.replies.length ? `[${r.portName}]\n${r.replies.join('\n')}` : `[${r.portName}] No reply yet — make sure Stage 3 firmware is running.`)
+    wifiLog(r.replies.length ? `[${r.portName}]\n${r.replies.join('\n')}` : `[${r.portName}] No reply yet — make sure FM1_GTA Multiplayer firmware is running.`)
   } catch (e) {
     wifiLog(`Error: ${e.message}`)
   }
