@@ -12,7 +12,7 @@ Play **Out on Parole (FM1_GTA)** together across **physical M-VAVE FM-1 units on
 
 ### 1. Start the Zero-Dependency LAN Relay & Web Server
 ```bash
-cd /home/mike/projects/FM1_GTA_multiplayer
+cd /projects/FM1_GTA_multiplayer
 node server/relay.mjs
 ```
 It starts:
