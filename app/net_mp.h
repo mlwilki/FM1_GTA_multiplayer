@@ -41,6 +41,8 @@ typedef struct {
 static RemotePlayer mp_peers[MP_MAX_REMOTE];
 static uint32_t mp_unicast_ips[MP_MAX_UNICAST];
 static uint32_t mp_unicast_ms[MP_MAX_UNICAST];
+static uint32_t mp_uid = 0;
+static char mp_dev_tag[10] = "FM1-0000";
 static uint8_t mp_udp_open = 0;
 static uint8_t mp_mode = MP_MODE_LAN; /* default: Home Wi-Fi LAN (WIFI_MODE_AUTO) */
 static uint8_t mp_group = 1;
@@ -50,6 +52,12 @@ static int8_t mp_menu_sel = 0;
 static uint16_t mp_seq = 0;
 static uint32_t mp_last_tx = 0;
 static uint32_t mp_tx_cnt = 0, mp_rx_cnt = 0;
+
+/* Automatic DHCP recovery timer: fm1-base latches WIFI_IP_DHCP_FAILED after 5 retries (10s)
+ * and does not retry while still associated; cycling OFF -> AUTO recovers cleanly. */
+static uint32_t mp_dhcp_wait_since = 0;
+static uint32_t mp_dhcp_recover_until = 0;
+static uint8_t mp_dhcp_retries = 0;
 
 static const uint16_t MP_COLORS[MP_MAX_REMOTE] = {
     RGB(56, 224, 255),  /* P2: Neon Cyan */
@@ -65,6 +73,27 @@ static void mp_u32_put(uint8_t *p, uint32_t v) {
   p[1] = (uint8_t)(v >> 16);
   p[2] = (uint8_t)(v >> 8);
   p[3] = (uint8_t)v;
+}
+
+static void mp_init_uid(void) {
+  const uint8_t *u = plat_chip_uid();
+  uint32_t h = 2166136261u;
+  int i;
+  if (u) {
+    for (i = 0; i < 16; i++) {
+      h ^= u[i];
+      h *= 16777619u;
+    }
+    int id16 = plat_uid_hash16(u);
+    plat_dev_name(mp_dev_tag, id16);
+  }
+  if (h == 0u) h = 0x464D3131u;
+  mp_uid = h;
+}
+
+static uint32_t mp_my_uid(void) {
+  uint32_t ip = plat_wifi_addr();
+  return mp_uid ? (mp_uid ^ ip) : ip;
 }
 
 /* Remember unicast senders (e.g. LAN relay.mjs or another FM-1) so replies work even if broadcast is filtered */
@@ -96,8 +125,9 @@ static void mp_udp_rx(void *ctx, uint32_t src_ip, uint16_t src_port, const uint8
   if (p[0] != MP_MAGIC0 || p[1] != MP_MAGIC1 || p[2] != MP_MAGIC2 || p[3] != MP_MAGIC3) return;
 
   uint32_t uid = mp_u32_get(p + 4);
+  uint32_t my_uid = mp_my_uid();
   uint32_t my_ip = plat_wifi_addr();
-  if (uid == 0u || uid == my_ip) return;
+  if (uid == 0u || uid == my_uid || (my_ip != 0u && uid == my_ip)) return;
 
   uint32_t now = millis();
   mp_remember_ip(src_ip, now);
@@ -181,6 +211,8 @@ static void mp_udp_rx(void *ctx, uint32_t src_ip, uint16_t src_port, const uint8
 static void mp_apply_mode(void) {
   int i;
   for (i = 0; i < MP_MAX_UNICAST; i++) mp_unicast_ips[i] = 0u;
+  mp_dhcp_wait_since = 0;
+  mp_dhcp_recover_until = 0;
   if (mp_mode == MP_MODE_LAN) {
     plat_wifi_mode(WIFI_MODE_AUTO);
   } else if (mp_mode == MP_MODE_JANK) {
@@ -212,18 +244,24 @@ static void mp_toggle_role(void) {
 
 static void mp_init(void) {
   int i;
+  mp_init_uid();
   for (i = 0; i < MP_MAX_REMOTE; i++) mp_peers[i].active = 0;
   for (i = 0; i < MP_MAX_UNICAST; i++) {
     mp_unicast_ips[i] = 0u;
     mp_unicast_ms[i] = 0u;
   }
   mp_udp_open = 0;
-  mp_mode = MP_MODE_LAN;
-  mp_group = 1;
+  mp_group = (uint8_t)(plat_wifi_group() >= 1 && plat_wifi_group() <= 9 ? plat_wifi_group() : 1);
+  {
+    int saved_mode = plat_wifi_get_mode();
+    if (saved_mode == WIFI_MODE_JANK || saved_mode == WIFI_MODE_JANK_AUTO) mp_mode = MP_MODE_JANK;
+    else mp_mode = MP_MODE_LAN;
+  }
   mp_cop_role = 0;
   mp_ping_ticks = 0;
   mp_menu_sel = 0;
   mp_tx_cnt = mp_rx_cnt = 0;
+  mp_dhcp_retries = 0;
   mp_apply_mode();
 }
 
@@ -264,14 +302,19 @@ static void mp_menu_input(void) {
       mp_apply_mode();
       audio_sfx(SFX_UI);
       break;
-    case 1: /* LAN: RECONNECT/SCAN | JANK: GROUP 1..9 */
+    case 1: /* LAN: FORCE RECONNECT/DHCP | JANK: GROUP 1..9 */
       if (mp_mode == MP_MODE_JANK) {
         mp_group = (uint8_t)(((int)mp_group - 1 + (act > 0 ? 1 : 8)) % 9 + 1);
         plat_wifi_set_group(mp_group);
       } else if (mp_mode == MP_MODE_LAN) {
-        plat_wifi_mode(WIFI_MODE_AUTO);
-        plat_wifi_scan();
-        hud_msg("SCANNING / JOINING WIFI...", 50);
+        if (mp_udp_open) {
+          plat_net_udp_close(MP_PORT);
+          mp_udp_open = 0;
+        }
+        plat_wifi_mode(WIFI_MODE_OFF);
+        mp_dhcp_recover_until = millis() + 800u;
+        mp_dhcp_wait_since = 0;
+        hud_msg("RECONNECTING WIFI / DHCP...", 55);
       }
       audio_sfx(SFX_UI);
       break;
@@ -321,6 +364,37 @@ static void mp_tick(void) {
 
   if (mp_ping_ticks > 0) mp_ping_ticks--;
 
+  /* Automatic DHCP recovery if fm1-base gets stuck in WIFI_ADDRESS / WIFI_FAILED */
+  if (mp_mode == MP_MODE_LAN) {
+    if (mp_dhcp_recover_until != 0u) {
+      if ((int32_t)(now - mp_dhcp_recover_until) >= 0) {
+        mp_dhcp_recover_until = 0u;
+        plat_wifi_mode(WIFI_MODE_AUTO);
+      }
+    } else if (plat_wifi_addr() != 0u) {
+      mp_dhcp_wait_since = 0u;
+    } else {
+      int st = plat_wifi_state();
+      int step = plat_wifi_step();
+      if (st == WIFI_ADDRESS || step == WIFI_STEP_UP) {
+        if (mp_dhcp_wait_since == 0u) mp_dhcp_wait_since = now;
+        else if (now - mp_dhcp_wait_since >= 13000u) {
+          /* DHCP timed out after 5 retries (10s) — bounce STA to request a fresh lease */
+          if (mp_udp_open) {
+            plat_net_udp_close(MP_PORT);
+            mp_udp_open = 0;
+          }
+          plat_wifi_mode(WIFI_MODE_OFF);
+          mp_dhcp_recover_until = now + 1000u;
+          mp_dhcp_wait_since = 0u;
+          mp_dhcp_retries++;
+        }
+      } else {
+        mp_dhcp_wait_since = 0u;
+      }
+    }
+  }
+
   /* Open UDP port once IP (DHCP 192.168.x.y or JANK 169.254.x.y) is up */
   if (mp_mode != MP_MODE_OFF && !mp_udp_open && plat_wifi_addr() != 0u) {
     if (plat_net_udp_open(MP_PORT, mp_udp_rx, 0) == 0) {
@@ -362,7 +436,7 @@ static void mp_tick(void) {
     if (mp_ping_ticks > 0) fl |= MPF_PING;
 
     pkt[0] = MP_MAGIC0; pkt[1] = MP_MAGIC1; pkt[2] = MP_MAGIC2; pkt[3] = MP_MAGIC3;
-    mp_u32_put(pkt + 4, plat_wifi_addr());
+    mp_u32_put(pkt + 4, mp_my_uid());
     mp_u32_put(pkt + 8, (uint32_t)pl->x);
     mp_u32_put(pkt + 12, (uint32_t)pl->y);
     pkt[16] = pl->ang;
@@ -408,7 +482,8 @@ static void mp_render_wifi_menu(void) {
   clear(RGB(12, 16, 24));
   rect(0, 0, SCREEN_W, 24, RGB(18, 24, 36));
   line(0, 24, SCREEN_W - 1, 24, RGB(56, 224, 255));
-  text(28, 4, "WI-FI LAN MULTIPLAYER", RGB(56, 224, 255), FONT_SMALL);
+  text(10, 4, "WI-FI", RGB(56, 224, 255), FONT_SMALL);
+  text(146, 4, mp_dev_tag, RGB(110, 238, 130), FONT_SMALL);
 
   /* 5 Interactive Rows */
   for (i = 0; i < 5; i++) {
@@ -459,6 +534,8 @@ static void mp_render_wifi_menu(void) {
   str_copy(b, "IP: ", sizeof(b));
   if (mp_mode == MP_MODE_OFF) {
     str_cat(b, "WIFI OFF", sizeof(b));
+  } else if (mp_dhcp_recover_until != 0u) {
+    str_cat(b, "RETRYING DHCP...", sizeof(b));
   } else if (ip) {
     str_cat_int(b, (int32_t)((ip >> 24) & 255u), sizeof(b)); str_cat(b, ".", sizeof(b));
     str_cat_int(b, (int32_t)((ip >> 16) & 255u), sizeof(b)); str_cat(b, ".", sizeof(b));
@@ -466,8 +543,13 @@ static void mp_render_wifi_menu(void) {
     str_cat_int(b, (int32_t)(ip & 255u), sizeof(b));
   } else if (mp_mode == MP_MODE_LAN) {
     if (st == WIFI_JOINING) str_cat(b, "JOINING WIFI...", sizeof(b));
-    else if (st == WIFI_ADDRESS) str_cat(b, "DHCP WAIT...", sizeof(b));
-    else if (st == WIFI_FAILED) str_cat(b, plat_wifi_why() ? plat_wifi_why() : "FAILED", sizeof(b));
+    else if (st == WIFI_ADDRESS) {
+      str_cat(b, "DHCP WAIT", sizeof(b));
+      if (mp_dhcp_retries > 0) {
+        str_cat(b, " #", sizeof(b));
+        str_cat_int(b, mp_dhcp_retries, sizeof(b));
+      }
+    } else if (st == WIFI_FAILED) str_cat(b, plat_wifi_why() ? plat_wifi_why() : "FAILED", sizeof(b));
     else if (!has_saved) str_cat(b, "NO SAVED WIFI", sizeof(b));
     else str_cat(b, "SCANNING...", sizeof(b));
   } else {

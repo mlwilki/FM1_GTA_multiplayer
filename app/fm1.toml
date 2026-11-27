@@ -4,6 +4,7 @@ name = "FM1_GTA_multiplayer"
 id_prefix = "FM-1_107"
 usb_manufacturer = "mlwilki"
 usb_product = "FM1_GTA Multiplayer"
+usb_serial = true
 title = "FM1_GTA Multiplayer"
 author = "mlwilki"
 tagline = "Open-world top-down crime game with Home Wi-Fi LAN, MODE JANK, and browser cross-play"

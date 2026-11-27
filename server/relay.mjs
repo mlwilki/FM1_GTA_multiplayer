@@ -193,8 +193,15 @@ setInterval(() => {
 const server = http.createServer((req, res) => {
   const urlPath = (req.url || '/').split('?')[0];
   if (urlPath === '/health') {
+    const now = Date.now();
+    const peers = [...udpPeers.values()].map(p => ({
+      ip: p.address,
+      port: p.port,
+      uid: '0x' + p.uid.toString(16),
+      ageMs: now - p.lastSeen,
+    }));
     res.writeHead(200, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' });
-    res.end(JSON.stringify({ ok: true, udpPeers: udpPeers.size, wsClients: wsClients.size, udpPort: UDP_PORT }));
+    res.end(JSON.stringify({ ok: true, udpPeers: udpPeers.size, wsClients: wsClients.size, udpPort: UDP_PORT, peers }));
     return;
   }
 
