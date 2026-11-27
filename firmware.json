@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "id": "fm1gta_s3",
+  "name": "FM1_GTA Stage 3 (LAN Wi-Fi + Relay)",
+  "author": "mlwilki",
+  "license": "GPL-3.0-only",
+  "tagline": "Play together across FM-1 hardware on home Wi-Fi and the browser emulator",
+  "description": "Stage 3 LAN & Internet cross-play build of FM1_GTA (Out on Parole). Supports Home Wi-Fi (WPA2 STA + DHCP) and MODE JANK fallback, bridging FM-1 hardware and browser emulators via UDP :18700 + WebSocket.",
+  "tags": ["game", "experimental"],
+  "install": "https://mlwilki.github.io/fm1_gta_stage3_relay/#install",
+  "site": "https://mlwilki.github.io/fm1_gta_stage3_relay/",
+  "source": "https://github.com/mlwilki/fm1_gta_stage3_relay",
+  "screenshot": "docs/card.png",
+  "hardware": {
+    "models": ["FM-1"],
+    "flash": ["856014", "B36014"],
+    "features": ["bluetooth-midi", "wifi", "screen-reader"]
+  },
+  "credits": "Built on fm1-base (Charles Vestal) and felucca-bsp (Leo Kuroshita, Hügelton Instruments); ported from shaydex-codes/outonparole."
+}

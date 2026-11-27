@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# FM1_GTA Stage 3 — Home Wi-Fi LAN + Relay Cross-Play (FM-1 Hardware <-> Browser Emulator)
+name = "FM1GTA_S3"
+id_prefix = "FM-1_189"
+usb_manufacturer = "mlwilki"
+usb_product = "FM1_GTA S3 LAN"
+title = "FM1_GTA Stage 3 (LAN Wi-Fi + Relay)"
+author = "mlwilki"
+tagline = "Play together across FM-1 hardware on home Wi-Fi and the browser emulator"
+description = "Stage 3 LAN & Internet cross-play build of FM1_GTA (Out on Parole). Supports Home Wi-Fi (WPA2 STA + DHCP) and MODE JANK fallback, bridging FM-1 hardware and browser emulators via UDP :18700 + WebSocket."
+tags = ["game", "experimental"]
+repo = "https://github.com/mlwilki/FM1_GTA_multiplayer"
+install = "https://mlwilki.github.io/FM1_GTA_multiplayer/#install"
+site = "https://mlwilki.github.io/FM1_GTA_multiplayer/"
+screenshot = "docs/card.png"
+credits = "Built on fm1-base (Charles Vestal) and felucca-bsp (Leo Kuroshita, Hügelton Instruments); ported from shaydex-codes/outonparole."
+ble = true
+ble_stack = "own"
+wifi = true
+wifi_stack = "own"
+wifi_jank = true
+usb_audio_in = false
+usb_audio_out = false
+licence = "GPL-3.0-only"
+include = ["../src"]

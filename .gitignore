@@ -1,0 +1,8 @@
+app/build/
+app/web/
+base/.toolchain/
+*.o
+*.elf
+*.bin
+*.dis
+.DS_Store

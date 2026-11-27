@@ -1,0 +1,7 @@
+services:
+  fm1-gta-relay:
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+    network_mode: host
+    restart: unless-stopped
