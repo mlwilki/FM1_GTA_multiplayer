@@ -14,12 +14,13 @@ Open-world top-down crime game for the **M-VAVE FM-1** (`v0.2.2`, firmware ident
 
 ---
 
-## 60-Second 1080p 3-Emulator Multiplayer Trailer
+##  3-Emulator Multiplayer Trailer
 
-[![Watch FM1_GTA Multiplayer 60s 1080p Demo on YouTube](docs/video-thumb.png)](https://youtu.be/BKW8oLJH2QA)
+[![Watch FM1_GTA Multiplayer Demo on YouTube](docs/video-thumb.png)](https://youtu.be/BKW8oLJH2QA)
 
 - **Watch online:** [YouTube 1080p Trailer](https://youtu.be/BKW8oLJH2QA)
 - **Local video file:** [Download `docs/demo.mp4`](docs/demo.mp4)
+- **Live Demo:**   [YouTube Live Demo](https://youtu.be/VdePp931Sc4?si=SfOZy8vDOA02TrPr) - Me running this on my laptop and 2 FM-1's over my wifi DHCP
 
 *Recorded directly from **3 live synchronized WebAssembly FM-1 emulators** exchanging real 28-byte `"GTA1"` UDP packets at 30 fps with real 44.1 kHz FM synth audio — zooming out from 1 FM-1 into a 4-quadrant 3-player Cops & Robbers chase, ending in a full-screen **3D Busted Arrest** cutscene.*
 
@@ -40,17 +41,15 @@ Open-world top-down crime game for the **M-VAVE FM-1** (`v0.2.2`, firmware ident
 | ![3-Player Street Convoy](docs/shot-multiplayer.png) | ![Multiplayer City Map](docs/shot-map-mp.png) | ![3D Busted Cutscene](docs/shot-busted-3d.png) |
 
 ---
-
 ## How Cross-Play Works
 
 Play together across **physical M-VAVE FM-1 units on your home Wi-Fi**, **routerless MODE JANK FM-1-to-FM-1 ad-hoc**, and **browser emulators on PCs/phones** in the exact same Parole City:
 
-```text
-[ FM-1 #1 (Home Wi-Fi) ] ──┐
-[ FM-1 #2 (Home Wi-Fi) ] ──┼── UDP :18700 (LAN) ──▶ [ server/relay.mjs ] ◀── WebSocket /ws ── [ Browser Emulator(s) ]
-[ FM-1 #3 (Home Wi-Fi) ] ──┘
-```
+<p align="center">
+  <img src="docs/Network-Image.jpeg" alt="How Cross-Play Works Diagram" width="100%">
+</p>
 
+---
 ### Key Features
 - **Open-World Parole City:** 64×64 coastal city, 24-hour day/night cycle, 4-level zoom (`CLOSE` / `NORMAL` / `WIDE` / `SATELLITE`), 10 vehicles, 4 weapons, 5-star police + helicopter chases, 5 Walt story missions, Pawn Kings gun shop, Respray garage, Docks Car Export, Taxi fares, 16 hidden stashes, 3D-projected Carjacking & Arrest cutscenes, 4-station FM synth radio, and 27-key police lightbar LEDs.
 - **Real-Time 4-Player Wi-Fi Sync (`UDP :18700`):** 28-byte `"GTA1"` packets at 15 Hz sync positions, vehicles, sirens, gunfire tracers, pings, and live colored City Map blips (`P2` Cyan, `P3` Magenta, `P4` Lime).
