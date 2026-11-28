@@ -1,7 +1,10 @@
 ﻿# SPDX-License-Identifier: GPL-3.0-only
 # FM1_GTA Multiplayer — Windows LAN Relay Installer & Launcher (PowerShell)
 # Usage:
-#   powershell -ExecutionPolicy Bypass -File server\install-windows.ps1
+#   1-Line Quick Install (Downloads repo, configures firewall, and starts server):
+#     irm https://raw.githubusercontent.com/mlwilki/FM1_GTA_multiplayer/main/server/install-windows.ps1 | iex
+#   Or from cloned repo / unzipped release:
+#     powershell -ExecutionPolicy Bypass -File server\install-windows.ps1
 
 param(
     [int]$Port = 8080,
@@ -10,9 +13,35 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
-$RepoDir = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 
 Write-Host "=== FM1_GTA Multiplayer — Windows LAN Relay Setup ===" -ForegroundColor Cyan
+
+# 0. Locate existing repo or automatically download ZIP
+function Get-RepoDir {
+    if ($PSScriptRoot -and (Test-Path (Join-Path $PSScriptRoot "relay.mjs"))) {
+        return (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
+    }
+    if (Test-Path ".\server\relay.mjs") {
+        return (Resolve-Path ".").Path
+    }
+    if (Test-Path "..\server\relay.mjs") {
+        return (Resolve-Path "..").Path
+    }
+
+    $target = Join-Path $HOME "FM1_GTA_multiplayer"
+    Write-Host "[*] Repository files not found locally. Downloading to $target..." -ForegroundColor Cyan
+    if (-not (Test-Path $target)) { New-Item -ItemType Directory -Path $target -Force | Out-Null }
+
+    $zipPath = Join-Path $env:TEMP "fm1_gta_main.zip"
+    $extractPath = Join-Path $env:TEMP "fm1_gta_extract"
+    Invoke-WebRequest -Uri "https://github.com/mlwilki/FM1_GTA_multiplayer/archive/refs/heads/main.zip" -OutFile $zipPath -UseBasicParsing
+    Expand-Archive -Path $zipPath -DestinationPath $extractPath -Force
+    Copy-Item -Path (Join-Path $extractPath "FM1_GTA_multiplayer-main\*") -Destination $target -Recurse -Force
+    Remove-Item $zipPath, $extractPath -Recurse -Force -ErrorAction SilentlyContinue
+    return $target
+}
+
+$RepoDir = Get-RepoDir
 
 # 1. Verify or install Node.js LTS
 function Test-Node18 {
