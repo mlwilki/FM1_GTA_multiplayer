@@ -2,16 +2,16 @@
 
 ![FM1_GTA Multiplayer](docs/card.png)
 
-Open-world top-down crime game for the **M-VAVE FM-1** (`v0.2.2`, firmware identity `FM-1_107000202`) — featuring Home Wi-Fi LAN, routerless MODE JANK ad-hoc play, and browser cross-play.
+Open-world top-down crime game for the **M-VAVE FM-1**  — featuring Home Wi-Fi LAN, routerless MODE JANK ad-hoc play, and browser cross-play.
 
 ### Quick Links
 
 - **Play in your browser (no hardware needed):** [Live Web Emulator](https://mlwilki.github.io/FM1_GTA_multiplayer/#emulator)
 - **Flash firmware & configure Wi-Fi over USB:** [FM-1 Web Installer](https://mlwilki.github.io/FM1_GTA_multiplayer/#install)
 - **Watch the 60-second 3-emulator multiplayer demo:** [Watch 1080p Trailer on YouTube](https://youtu.be/BKW8oLJH2QA)
+- **Live Demo:**   [YouTube Live Demo](https://youtu.be/VdePp931Sc4?si=SfOZy8vDOA02TrPr) - Me running this on my laptop and 2 FM-1's over my wifi DHCP
 - **Download `.fwsc` firmware builds:** [GitHub Releases (`v0.2.2`)](https://github.com/mlwilki/FM1_GTA_multiplayer/releases)
-- **Source license:** [GPL-3.0-only](LICENSE)
-
+  
 ---
 
 ##  3-Emulator Multiplayer Trailer
