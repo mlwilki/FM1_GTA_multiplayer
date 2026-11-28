@@ -90,12 +90,82 @@ Play together across **physical M-VAVE FM-1 units on your home Wi-Fi**, **router
 ## Quick Start — Play Together on Your LAN in 3 Steps
 
 ### 1. Start the Zero-Dependency LAN Relay & Web Server
+
+The relay has **zero external npm dependencies** (uses Node.js built-ins) and bridges home Wi-Fi FM-1s (`UDP :18700`) with browser emulators (`WebSocket :8080/ws`). Choose your platform:
+
+<details open>
+<summary><b>🐧 Linux (Ubuntu, Debian, Fedora, Arch, Raspberry Pi)</b></summary>
+
 ```bash
-node server/relay.mjs
+# Run immediately in foreground:
+./server/install-linux.sh
+
+# Or install as a 24/7 background systemd service with automatic firewall rules:
+sudo ./server/install-linux.sh --service
 ```
-Starts:
+- **Service commands:** `systemctl status fm1-gta-relay` · `journalctl -u fm1-gta-relay -f`
+- **Firewall:** Opens TCP `8080` (HTTP/WS) and UDP `18700` via `ufw` or `firewalld`.
+- **Node.js:** Auto-installs Node.js 18+ via `apt`, `dnf`, or `pacman` if not already installed.
+</details>
+
+<details>
+<summary><b>🪟 Windows 10 / 11</b></summary>
+
+**Option A (Fastest):**
+Double-click `server\start-windows.bat` in File Explorer.
+
+**Option B (PowerShell):**
+```powershell
+powershell -ExecutionPolicy Bypass -File server\install-windows.ps1
+```
+- **Node.js:** Automatically detects Node 18+ or installs Node.js LTS via `winget`.
+- **Firewall:** When run in an Administrator PowerShell, automatically adds inbound rules for TCP `8080` and UDP `18700` on Private networks. If run as standard user, simply click **"Allow access"** on the Windows Firewall prompt.
+</details>
+
+<details>
+<summary><b>🍎 macOS (Apple Silicon & Intel)</b></summary>
+
+```bash
+./server/install-macos.sh
+```
+- Automatically checks for Node 18+ or installs it via Homebrew (`brew install node`).
+- Prints your active LAN IP (`http://<LAN-IP>:8080/#emulator`) so other devices can join.
+- Click **"Allow"** when macOS prompts for incoming connections to `node`.
+</details>
+
+<details>
+<summary><b>📱 iOS & iPadOS (iPhone / iPad)</b></summary>
+
+You can turn any iPhone or iPad into the host LAN relay server for your FM-1s using the free **[iSH Shell](https://apps.apple.com/app/ish-shell/id1436902243)** app from the App Store:
+
+1. Install **iSH Shell** from the iOS App Store.
+2. Open iSH and install Node.js + Git:
+   ```sh
+   apk update && apk add nodejs git
+   ```
+3. Clone and launch the relay:
+   ```sh
+   git clone https://github.com/mlwilki/FM1_GTA_multiplayer.git
+   cd FM1_GTA_multiplayer
+   sh server/install-ios.sh
+   ```
+4. **iOS Tips:**
+   - Tap **"Allow"** when iOS asks for permission to find devices on your Local Network.
+   - On iPad, run iSH in **Split View**, **Slide Over**, or **Stage Manager** alongside Safari (`http://localhost:8080/#emulator`) to keep UDP broadcast active while playing.
+</details>
+
+<details>
+<summary><b>🐳 Docker / Proxmox LXC</b></summary>
+
+```bash
+docker compose up -d --build
+```
+- Uses `network_mode: host` so incoming UDP `:18700` packets from FM-1s reach the container directly without NAT translation.
+</details>
+
+Once running, the relay provides:
 - **Local Emulator & Installer:** `http://localhost:8080/#install`
-- **LAN Emulator (phones/other PCs):** `http://<YOUR-LAN-IP>:8080/#emulator`
+- **LAN Emulator (phones/tablets/other PCs):** `http://<YOUR-LAN-IP>:8080/#emulator`
 - **WebSocket Bridge:** `ws://<YOUR-LAN-IP>:8080/ws`
 - **FM-1 UDP Listener:** `0.0.0.0:18700` (LAN broadcast + unicast)
 
