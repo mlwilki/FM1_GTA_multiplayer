@@ -1,30 +1,27 @@
-<div align="center">
-
 # FM1_GTA Multiplayer
 
-**Open-World Top-Down Crime Game for the M-VAVE FM-1 — Now with Home Wi-Fi LAN, Routerless MODE JANK, and Browser Cross-Play**
+![FM1_GTA Multiplayer](docs/card.png)
 
-[![Play Live Emulator](https://img.shields.io/badge/Play%20Now-Web%20Emulator%20%26%20Installer-38BDF8?style=for-the-badge&logo=googlechrome&logoColor=white)](https://mlwilki.github.io/FM1_GTA_multiplayer/#emulator)
-[![Watch on YouTube](https://img.shields.io/badge/YouTube-Watch%2060s%201080p%20Demo-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://youtu.be/BKW8oLJH2QA)
-[![Firmware ID](https://img.shields.io/badge/Identity-FM--1__107-6EE782?style=for-the-badge)](https://github.com/mlwilki/FM1_GTA_multiplayer/releases)
-[![Release](https://img.shields.io/badge/Release-v0.2.2-F8C030?style=for-the-badge)](https://github.com/mlwilki/FM1_GTA_multiplayer/releases)
-[![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-94A3B8?style=for-the-badge)](https://www.gnu.org/licenses/gpl-3.0.en.html)
+Open-world top-down crime game for the **M-VAVE FM-1** (`v0.2.2`, firmware identity `FM-1_107000202`) — featuring Home Wi-Fi LAN, routerless MODE JANK ad-hoc play, and browser cross-play.
 
-</div>
+### Quick Links
+
+- **Play in your browser (no hardware needed):** [Live Web Emulator](https://mlwilki.github.io/FM1_GTA_multiplayer/#emulator)
+- **Flash firmware & configure Wi-Fi over USB:** [FM-1 Web Installer](https://mlwilki.github.io/FM1_GTA_multiplayer/#install)
+- **Watch the 60-second 3-emulator multiplayer demo:** [Watch 1080p Trailer on YouTube](https://youtu.be/BKW8oLJH2QA)
+- **Download `.fwsc` firmware builds:** [GitHub Releases (`v0.2.2`)](https://github.com/mlwilki/FM1_GTA_multiplayer/releases)
+- **Source license:** [GPL-3.0-only](LICENSE)
 
 ---
 
-## Watch the 60-Second 1080p 3-Emulator Multiplayer Trailer
-
-<div align="center">
+## 60-Second 1080p 3-Emulator Multiplayer Trailer
 
 [![Watch FM1_GTA Multiplayer 60s 1080p Demo on YouTube](docs/video-thumb.png)](https://youtu.be/BKW8oLJH2QA)
 
-**[▶ Watch on YouTube (`https://youtu.be/BKW8oLJH2QA`)](https://youtu.be/BKW8oLJH2QA)** · [Download local MP4 (`docs/demo.mp4`)](docs/demo.mp4)
+- **Watch online:** [YouTube 1080p Trailer](https://youtu.be/BKW8oLJH2QA)
+- **Local video file:** [Download `docs/demo.mp4`](docs/demo.mp4)
 
 *Recorded directly from **3 live synchronized WebAssembly FM-1 emulators** exchanging real 28-byte `"GTA1"` UDP packets at 30 fps with real 44.1 kHz FM synth audio — zooming out from 1 FM-1 into a 4-quadrant 3-player Cops & Robbers chase, ending in a full-screen **3D Busted Arrest** cutscene.*
-
-</div>
 
 ---
 
@@ -200,13 +197,6 @@ Once running, the relay provides:
 3. Drive around—all physical FM-1 units and browser emulators appear live in each other's city!
 
 ---
-
-## Docker / Proxmox Deployment
-
-```bash
-docker compose up -d --build
-```
-Uses `network_mode: host` so LAN UDP `:18700` broadcasts reach the container directly.
 
 ## Building from Source
 
